@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мої Рецепти | Калорійність</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-6 font-sans">
+    <div class="max-w-2xl mx-auto bg-white p-8 rounded-lg shadow-md">
+        <h1 class="text-2xl font-bold mb-6 text-gray-800">Калькулятор калорійності</h1>
+
+        <form action="/add" method="post" id="recipeForm" class="mb-8 border-b pb-8">
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700">Назва страви</label>
+                <input type="text" name="name" required placeholder="Наприклад: Піца з ананасами" class="mt-1 block w-full p-2 border border-gray-300 rounded-md">
+            </div>
+
+            <div id="ingredients">
+                <h3 class="font-medium text-gray-700 mb-2">Інгредієнти:</h3>
+                <div class="flex gap-2 mb-2 ingredient-row">
+                    <input type="text" placeholder="Назва" class="w-1/2 p-2 border border-gray-300 rounded-md">
+                    <input type="number" placeholder="Вага (г)" class="weight-input w-1/4 p-2 border border-gray-300 rounded-md" required>
+                    <input type="number" placeholder="Ккал/100г" class="cal-input w-1/4 p-2 border border-gray-300 rounded-md" required>
+                </div>
+            </div>
+
+            <button type="button" onclick="addIngredient()" class="text-blue-500 text-sm font-medium hover:underline mb-4">+ Додати інгредієнт</button>
+
+            <input type="hidden" name="total_weight" id="total_weight">
+            <input type="hidden" name="total_calories" id="total_calories">
+
+            <div class="bg-blue-50 p-4 rounded-md mb-4">
+                <p>Загальна вага: <span id="display_weight" class="font-bold">0</span> г</p>
+                <p>Загальні калорії: <span id="display_calories" class="font-bold">0</span> ккал</p>
+            </div>
+
+            <button type="submit" onclick="calculateTotals()" class="w-full bg-green-600 text-white p-2 rounded-md hover:bg-green-700 transition">Зберегти рецепт</button>
+        </form>
+
+        <h2 class="text-xl font-bold mb-4 text-gray-800">Збережені рецепти</h2>
+        <ul class="space-y-3">
+            {% for recipe in recipes %}
+            <li class="bg-gray-50 p-4 rounded-md border border-gray-200">
+                <div class="flex justify-between items-center">
+                    <span class="font-bold text-lg">{{ recipe[0] }}</span>
+                    <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded">{{ recipe[3] }} ккал / 100г</span>
+                </div>
+                <div class="text-sm text-gray-600 mt-1">
+                    Вага: {{ recipe[1] }} г | Калорії: {{ recipe[2] }} ккал
+                </div>
+            </li>
+            {% else %}
+            <li class="text-gray-500 italic">Ще немає збережених рецептів.</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <script>
+        function addIngredient() {
+            const container = document.getElementById('ingredients');
+            const row = document.createElement('div');
+            row.className = 'flex gap-2 mb-2 ingredient-row';
+            row.innerHTML = `
+                <input type="text" placeholder="Назва" class="w-1/2 p-2 border border-gray-300 rounded-md">
+                <input type="number" placeholder="Вага (г)" class="weight-input w-1/4 p-2 border border-gray-300 rounded-md" required>
+                <input type="number" placeholder="Ккал/100г" class="cal-input w-1/4 p-2 border border-gray-300 rounded-md" required>
+            `;
+            container.appendChild(row);
+        }
+
+        function calculateTotals() {
+            const rows = document.querySelectorAll('.ingredient-row');
+            let totalWeight = 0;
+            let totalCalories = 0;
+
+            rows.forEach(row => {
+                const weight = parseFloat(row.querySelector('.weight-input').value) || 0;
+                const calPer100 = parseFloat(row.querySelector('.cal-input').value) || 0;
+
+                totalWeight += weight;
+                totalCalories += (weight * calPer100) / 100;
+            });
+
+            document.getElementById('total_weight').value = totalWeight;
+            document.getElementById('total_calories').value = totalCalories.toFixed(1);
+
+            document.getElementById('display_weight').innerText = totalWeight;
+            document.getElementById('display_calories').innerText = totalCalories.toFixed(1);
+        }
+
+        // Автоматичний перерахунок при введенні
+        document.getElementById('ingredients').addEventListener('input', calculateTotals);
+    </script>
+</body>
+</html>
