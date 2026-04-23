@@ -5,5 +5,5 @@ services:
     build: .
     ports:
       - "8000:8000"
-    volumes:
-      - ./recipes.db:/app/recipes.db
+    environment:
+      - DATABASE_URL=postgresql://neondb_owner:npg_ytk8lKN3CXTq@ep-royal-mouse-alpodgol.c-3.eu-central-1.aws.neon.tech/neondb?sslmode=require
